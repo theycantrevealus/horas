@@ -172,7 +172,7 @@ describe('RequestLoggingInterceptor', () => {
   it('returns a correlation identifier and logs it on every entry of the request', async () => {
     const response = await app.inject({
       method: 'GET',
-      url: '/probe/ok?nik=317',
+      url: '/probe/ok?nik=zz-leak',
     })
     const correlationId = response.headers[CORRELATION_HEADER]
     const access = await accessLog()
@@ -194,7 +194,7 @@ describe('RequestLoggingInterceptor', () => {
       outcome: 'success',
     })
     expect(typeof access.durationMs).toBe('number')
-    expect(JSON.stringify(access)).not.toContain('317')
+    expect(JSON.stringify(access)).not.toContain('zz-leak')
   })
 
   it('reuses a valid incoming identifier and replaces an invalid one', async () => {
