@@ -66,7 +66,8 @@ export class HrImportRepositoryMongo
     const operation = 'HrImportRepository.findByFilter'
     if (
       !toObjectId(tenantId) ||
-      (query.rosterId !== undefined && !toObjectId(query.rosterId))
+      (query.rosterId !== undefined && !toObjectId(query.rosterId)) ||
+      (query.facilityId !== undefined && !toObjectId(query.facilityId))
     ) {
       return []
     }
@@ -83,6 +84,9 @@ export class HrImportRepositoryMongo
               ? { 'target.calendar_code': query.calendarCode }
               : {}),
             ...(query.year !== undefined ? { 'target.year': query.year } : {}),
+            ...(query.facilityId
+              ? { 'target.facility_id': query.facilityId }
+              : {}),
             ...(query.sha256 ? { 'file.sha256': query.sha256 } : {}),
           }),
         )
@@ -145,12 +149,15 @@ export class HrImportRepositoryMongo
   }
 
   /**
-   * Maps the stored target to the model: a roster, or a calendar code and year.
+   * Maps the stored target to the model: a roster, a facility, or a calendar code and year.
    *
    * @param target - Stored target.
    * @returns The target.
    */
   private toTarget(target: HrImportTargetEntity): HrImportTarget {
+    if (target.facility_id) {
+      return { facility_id: target.facility_id.toHexString() }
+    }
     return target.roster_id
       ? { roster_id: target.roster_id.toHexString() }
       : { calendar_code: target.calendar_code ?? '', year: target.year ?? 0 }

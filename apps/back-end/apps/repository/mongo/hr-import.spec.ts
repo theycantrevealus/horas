@@ -186,6 +186,28 @@ describe('HrImportRepository on the shared Mongo base', () => {
     expect(JSON.stringify(found)).not.toContain('__v')
   })
 
+  it('maps a facility target of a clock event import and filters by facility', async () => {
+    const facilityId = new Types.ObjectId()
+    model.findOne.mockReturnValueOnce(
+      chain({ ...stored, kind: 'clock_events', target: { facility_id: facilityId } }),
+    )
+    expect(await imports.findOne(importId.toHexString())).toMatchObject({
+      kind: 'clock_events',
+      target: { facility_id: facilityId.toHexString() },
+    })
+
+    await imports.findByFilter(tenantId.toHexString(), {
+      kind: 'clock_events',
+      facilityId: facilityId.toHexString(),
+    })
+    expect(model.find).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kind: 'clock_events', 'target.facility_id': facilityId.toHexString() }),
+    )
+    model.find.mockClear()
+    expect(await imports.findByFilter(tenantId.toHexString(), { facilityId: 'bad' })).toEqual([])
+    expect(model.find).not.toHaveBeenCalled()
+  })
+
   it('maps a roster target and an applied import with its failure', async () => {
     const rosterId = new Types.ObjectId()
     model.findOne.mockReturnValueOnce(

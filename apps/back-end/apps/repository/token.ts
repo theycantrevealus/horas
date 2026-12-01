@@ -267,3 +267,8 @@ export const REPOSITORY_ATTENDANCE_DEVICE = Symbol(
 export const REPOSITORY_ATTENDANCE_ENROLMENT = Symbol(
   'REPOSITORY_ATTENDANCE_ENROLMENT',
 )
+
+/**
+ * Injection token for the clock event repository (what the clocks of a facility reported).
+ */
+export const REPOSITORY_CLOCK_EVENT = Symbol('REPOSITORY_CLOCK_EVENT')

@@ -24,6 +24,7 @@ import { HolidayCalendarRepositoryModule } from '@repository/mongo/holiday-calen
 import { HrImportRepositoryModule } from '@repository/mongo/hr-import.module'
 import { ShiftDefinitionRepositoryModule } from '@repository/mongo/shift-definition.module'
 import { AttendanceDeviceRepositoryModule } from '@repository/mongo/attendance-device.module'
+import { ClockEventRepositoryModule } from '@repository/mongo/clock-event.module'
 import { AttendanceEnrolmentRepositoryModule } from '@repository/mongo/attendance-enrolment.module'
 import { CpdSummaryRepositoryModule } from '@repository/mongo/cpd-summary.module'
 import { FacilityRepositoryModule } from '@repository/mongo/facility.module'
@@ -78,6 +79,8 @@ import { HolidayService } from './rostering/holiday.service'
 import { ShiftService } from './rostering/shift.service'
 import { AttendanceDeviceService } from './attendance/device.service'
 import { AttendanceEnrolmentService } from './attendance/enrolment.service'
+import { ClockEventService } from './attendance/clock-event.service'
+import { AttendanceImportService } from './attendance/attendance-import.service'
 import { AssessmentService } from './credentialing/assessment.service'
 import { DecisionService } from './credentialing/decision.service'
 import { ReviewService } from './credentialing/review.service'
@@ -123,6 +126,7 @@ import { UnitService } from './structure/unit.service'
     PrivilegeGrantRepositoryModule,
     ShiftDefinitionRepositoryModule,
     AttendanceDeviceRepositoryModule,
+    ClockEventRepositoryModule,
     AttendanceEnrolmentRepositoryModule,
     HolidayCalendarRepositoryModule,
     HrImportRepositoryModule,
@@ -165,6 +169,8 @@ import { UnitService } from './structure/unit.service'
     ShiftService,
     AttendanceDeviceService,
     AttendanceEnrolmentService,
+    ClockEventService,
+    AttendanceImportService,
     HolidayService,
     HolidayImportService,
     CoverageService,
@@ -222,6 +228,8 @@ import { UnitService } from './structure/unit.service'
     ShiftService,
     AttendanceDeviceService,
     AttendanceEnrolmentService,
+    ClockEventService,
+    AttendanceImportService,
     HolidayService,
     HolidayImportService,
     CoverageService,

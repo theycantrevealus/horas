@@ -19,6 +19,7 @@ export type HrImportDocument = HydratedDocument<HrImportEntity>
  * @property roster_id - Roster of a roster import.
  * @property calendar_code - Calendar code of a holiday import.
  * @property year - Calendar year of a holiday import.
+ * @property facility_id - Facility of a clock event import.
  */
 @Schema({ _id: false })
 export class HrImportTargetEntity {
@@ -30,6 +31,9 @@ export class HrImportTargetEntity {
 
   @Prop({ type: SchemaTypes.Number })
   year?: number
+
+  @Prop({ type: SchemaTypes.ObjectId })
+  facility_id?: Types.ObjectId
 }
 
 /**
@@ -164,7 +168,7 @@ export class HrImportEntity {
 
   @Prop({
     type: SchemaTypes.String,
-    enum: ['roster_assignments', 'holiday_calendar'],
+    enum: ['roster_assignments', 'holiday_calendar', 'clock_events'],
     required: true,
   })
   kind!: HrImportKind

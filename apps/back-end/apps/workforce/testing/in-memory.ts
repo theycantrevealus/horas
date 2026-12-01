@@ -152,6 +152,12 @@ import {
 import { type HrImport } from '@repository/model/hr-import'
 import { type ShiftDefinition } from '@repository/model/shift-definition'
 import { type AttendanceDevice } from '@repository/model/attendance-device'
+import { type ClockEvent } from '@repository/model/clock-event'
+import {
+  type AppendResult,
+  type ClockEventRepository,
+  type UnmatchedEventQuery,
+} from '@repository/interface/clock-event'
 import { type AttendanceEnrolment } from '@repository/model/attendance-enrolment'
 import {
   type AttendanceDeviceQuery,
@@ -3112,6 +3118,9 @@ export class InMemoryHrImports
         (query.calendarCode === undefined ||
           ('calendar_code' in item.target &&
             item.target.calendar_code === query.calendarCode)) &&
+        (query.facilityId === undefined ||
+          ('facility_id' in item.target &&
+            item.target.facility_id === query.facilityId)) &&
         (query.year === undefined ||
           ('year' in item.target && item.target.year === query.year)),
     )
@@ -5092,5 +5101,120 @@ export class InMemoryAttendanceEnrolments
           left.id.localeCompare(right.id),
       )
       .slice(offset, offset + (query.limit ?? 10))
+  }
+}
+
+/**
+ * In-memory `ClockEventRepository` for tests. It applies the unique index of the Mongo collection:
+ * a device event is stored once, whatever the batch it comes in.
+ */
+export class InMemoryClockEvents
+  extends InMemoryRepository<ClockEvent>
+  implements ClockEventRepository
+{
+  /**
+   * Stores events, leaving out device events that are already stored and repeats in the batch.
+   *
+   * @param events - The events to store.
+   * @returns The new events and the number of duplicates.
+   */
+  async appendMany(events: NewEntity<ClockEvent>[]): Promise<AppendResult> {
+    const stored: ClockEvent[] = []
+    let duplicates = 0
+    for (const event of events) {
+      const source = event.source
+      const repeated =
+        source.kind === 'device' &&
+        this.find(
+          (item) =>
+            item.tenant_id === event.tenant_id &&
+            item.source.kind === 'device' &&
+            item.source.device_id === source.device_id &&
+            item.source.device_event_id === source.device_event_id,
+        )
+      if (repeated) {
+        duplicates += 1
+        continue
+      }
+      stored.push(await super.create(event))
+    }
+    return { stored, duplicates }
+  }
+
+  /**
+   * Finds the events of an employee in a time window, oldest first.
+   *
+   * @param tenantId - Tenant to search in.
+   * @param employeeId - The employee.
+   * @param from - Start of the window, included.
+   * @param to - End of the window, excluded.
+   * @returns The events.
+   */
+  async findByEmployeeBetween(
+    tenantId: string,
+    employeeId: string,
+    from: Date,
+    to: Date,
+  ): Promise<ClockEvent[]> {
+    return this.filter(
+      (item) =>
+        item.tenant_id === tenantId &&
+        item.employee_id === employeeId &&
+        item.at.getTime() >= from.getTime() &&
+        item.at.getTime() < to.getTime() &&
+        !item.deleted_at,
+    ).sort(
+      (left, right) =>
+        left.at.getTime() - right.at.getTime() || left.id.localeCompare(right.id),
+    )
+  }
+
+  /**
+   * Finds events with no employee, oldest received first.
+   *
+   * @param tenantId - Tenant to search in.
+   * @param query - Optional filters and paging.
+   * @returns The unmatched events.
+   */
+  async findUnmatched(
+    tenantId: string,
+    query: UnmatchedEventQuery = {},
+  ): Promise<ClockEvent[]> {
+    const offset = query.offset ?? 0
+    return this.filter(
+      (item) =>
+        item.tenant_id === tenantId &&
+        item.employee_id === null &&
+        !item.deleted_at &&
+        (!query.facilityId || item.facility_id === query.facilityId),
+    )
+      .sort(
+        (left, right) =>
+          left.received_at.getTime() - right.received_at.getTime() ||
+          left.id.localeCompare(right.id),
+      )
+      .slice(offset, offset + (query.limit ?? 10))
+  }
+
+  /**
+   * Sets the employee of an unmatched event.
+   *
+   * @param id - Event identifier.
+   * @param employeeId - The employee.
+   * @returns The event after the change.
+   */
+  async assignEmployee(id: string, employeeId: string): Promise<ClockEvent> {
+    const event = await this.findOne(id)
+    if (!event) {
+      throw new RepositoryNotFoundError('clock event not found', {
+        operation: 'ClockEventRepository.assignEmployee',
+      })
+    }
+    if (event.employee_id !== null) {
+      throw new RepositoryConflictError('the event already has an employee', {
+        operation: 'ClockEventRepository.assignEmployee',
+      })
+    }
+    return this.update(id, { employee_id: employeeId })
   }
 }
