@@ -57,7 +57,7 @@ export class LovController {
 
 ## 5. Holds from HR events
 
-`WorkforceEventConsumer` (`apps/identity/events/`, in its own `IdentityEventsModule`, which imports only the account, session and `processed_events` repositories, so the worker needs no JWT secret) reacts to `workforce.employee.status_changed`. Plan: `.claude/design/plans/gateway-hr-events-to-identity.md` (H5 to H12).
+`WorkforceEventConsumer` (`apps/identity/events/`, in its own `IdentityEventsModule`, which imports only the account, session and `processed_events` repositories, so the worker needs no JWT secret) reacts to `workforce.employee.status_changed`, written by `EmployeeService.changeStatus` and by the completion of a separation (`workforce.md` 3u), which sets `separated`. Plan: `.claude/design/plans/gateway-hr-events-to-identity.md` (H5 to H12).
 
 | New status | Reaction on the account linked to the employee |
 |---|---|

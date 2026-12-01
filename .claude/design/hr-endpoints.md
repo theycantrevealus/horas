@@ -349,7 +349,7 @@ Adds the effects of the final approval and of cancelling (HR spec 9.4.4.3 to 9.4
 
 ## 9. Separation
 
-Business source: HR spec 9.10 (agreed 2026-11-23). Collections: `human-resource-collections.md` section 10 (draft). Plan: `plans/gateway-hr-9-separation.md` (planned).
+Business source: HR spec 9.10 (agreed 2026-11-23). Collections: `human-resource-collections.md` section 10. Plan: `plans/gateway-hr-9-separation.md`. Status: **built** (PR #133 recording, impact, checklist and the planning guard; PR #134 completion, the worker job and the complete route). Rules as built: `workforce.md` 3u. Permissions: `workforce.separation:read`, `:read-details`, `:write`, `:complete`.
 
 | Endpoint | Purpose |
 |---|---|
@@ -360,7 +360,7 @@ Business source: HR spec 9.10 (agreed 2026-11-23). Collections: `human-resource-
 | `GET /separations/:id/impact` | What completion will close: shifts, sessions, leave, SPKs and grants, committee seats, assignments, the contract (counts and identifiers). |
 | `PATCH /separations/:id` | Change the last working day, the type, the notice date or the reason while planned. |
 | `POST /separations/:id/cancel` | Cancel a planned separation with a reason. |
-| `POST /separations/:id/complete` | HR Manager completes an immediate separation now. |
+| `POST /separations/:id/complete` | HR Manager completes an immediate separation now, or retries one whose completion failed after it was recorded. |
 | `PUT /separations/:id/checklist/:item` | Mark an exit checklist item done or not done. |
 
 ## 10. Attendance

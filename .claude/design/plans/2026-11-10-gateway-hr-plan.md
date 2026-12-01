@@ -83,7 +83,7 @@ Groups follow their dependencies: units need facilities and codes, employees nee
 | 28 | 8.2 Leave balances (and the three leave jobs) | 4 | Done (`gateway-hr-8-2-leave-balances.md`, PR #121) | Built in two PRs, #124 (ledger, balances, endpoints) and #125 (the three worker jobs) |
 | 29 | 8.3 Leave requests and approval | 13 | Done (`gateway-hr-8-3-leave-requests.md`, PR #121; LR2 corrected in the docs PR of 8.1 and 8.2) | Built in two PRs, #127 (requests, details, proof, pending days) and #128 (decisions, cancel, change type) |
 | 30 | 8.4 Leave, roster and practice-schedule link | 3 (and `on_leave` on existing routes) | Done (`gateway-hr-8-4-leave-roster-link.md`, PR #121) | Built in two PRs, #129 (effects on the roster, `on_leave`) and #130 (cover, end early) |
-| 31 | 9 Separation | 9 (and `employee_leaving` on the planning routes) | Done (`gateway-hr-9-separation.md`, docs PR of 2026-11-23) | Planned, two code PRs |
+| 31 | 9 Separation | 9 (and `employee_leaving` on the planning routes) | Done (`gateway-hr-9-separation.md`, docs PR of 2026-11-23) | Built in two PRs, #133 (recording, impact, checklist, guard) and #134 (completion, the job, the complete route) |
 | 32 | 10.1 Attendance devices, enrolments and clock events | 10 | Done (`gateway-hr-10-attendance.md`, same docs PR) | Planned |
 | 33 | 10.2 Attendance records and overtime | 4 | Done (`gateway-hr-10-attendance.md`) | Planned |
 | 34 | 10.3 Attendance corrections and roster close | 4 (and `attendance_not_reconciled` on close) | Done (`gateway-hr-10-attendance.md`) | Planned |

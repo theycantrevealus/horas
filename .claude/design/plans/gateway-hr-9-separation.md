@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-Status: **Planned** (2026-11-23). Part of `2026-11-10-gateway-hr-plan.md` (walkthrough order 31). Endpoints: `../hr-endpoints.md` 9. Collections: `../human-resource-collections.md` 10. Business rules: HR spec 9.10, `HR-SEP-001` to `HR-SEP-008`. Built references: leave cover and effects (8.4: `RosterLeaveEffects`, cancelling assignments with a revision raise), leave decisions (8.3: cancel and end early with reversals), SPK status decisions (4.3: revoke with supervisor flags), employee status change (2.1), contracts (2.3), the worker HR jobs (7: `HrJobsRunner`, `JobLease`, named reads "for jobs only").
+Status: **Built** (PR #133 and #134; as built in section 7). Part of `2026-11-10-gateway-hr-plan.md` (walkthrough order 31). Endpoints: `../hr-endpoints.md` 9. Collections: `../human-resource-collections.md` 10. Business rules: HR spec 9.10, `HR-SEP-001` to `HR-SEP-008`. Built references: leave cover and effects (8.4: `RosterLeaveEffects`, cancelling assignments with a revision raise), leave decisions (8.3: cancel and end early with reversals), SPK status decisions (4.3: revoke with supervisor flags), employee status change (2.1), contracts (2.3), the worker HR jobs (7: `HrJobsRunner`, `JobLease`, named reads "for jobs only").
 
 **Goal:** HR records that someone is leaving, nobody plans them after their last day, and the day after it everything that names them is closed in one transaction.
 
@@ -136,3 +136,20 @@ apps/back-end/apps/
 - [ ] **Step 1: Write failing specs:** the job completes a separation whose last working day ended in its facility's zone and leaves one that has not; idempotent; a failing separation is counted, stays `planned`, and does not stop the others; actor `separation-job`, reason `separation`, a fresh correlation id per separation; the job's lease. Gateway: an immediate separation completes in the request and disables nothing else than the plan says; `complete` refuses a non-immediate one (422 `separation_not_immediate`).
 - [ ] **Step 2: Run** — FAIL. **Step 3: Implement.** **Step 4: Run** the full checks — PASS.
 - [ ] **Step 5: Commit** `feat(worker): complete separations after the last working day`.
+
+## 7. As built
+
+Built in two code PRs: #133 (Tasks 1 to 3) and #134 (Tasks 4 and 5). Rules as built are in `workforce.md` 3u, 3r (job J7) and `logging.md` 15. The decisions SP1 to SP9 stand, with these departures:
+
+| # | Departure | Why |
+|---|---|---|
+| D1 | An `immediate` separation may not be dated in the future (422 `invalid_last_working_day`). It may name today or a past date, but not a date before the employee's **hire date** (the plan said the start of the contract in force). | It takes effect when recorded, so a future date would close records early. The hire date is what the employee record holds. |
+| D2 | The job reads every `planned` separation whose last working day is before tomorrow in UTC and rechecks each in its facility's zone. | A zone east of UTC ends its day before UTC does; reading up to tomorrow in UTC covers every zone. |
+| D3 | A contract terminated by a separation stores the separation type as its termination reason. | Reason unknown; the type carries no personal data (the reason text is highly confidential, `separation_details`). |
+| D4 | An SPK or grant revoked by a separation has `decision_ref` null, not `separation`. | There is no decision number; the reason is `separation`. |
+| D5 | A practice schedule or committee seat that starts after the last day is ended on its start date. | Completion cannot leave a record that starts after the person has gone. |
+| D6 | If completion fails after an immediate separation was recorded, the separation stays `planned` and `POST /v1/separations/:id/complete` retries it (422 `separation_not_immediate` for one that is not immediate). | The record must not be lost to a failed completion. |
+| D7 | The roster cancellation (`roster-cancellation.ts`, `cancelForSeparation`) and the leave cut (`cutLeaveAfter`, `reverseDays`) are shared with the leave effects and end early. | One path for each, so leave and separation cannot drift. |
+| D8 | New reads: `findPlannedByEmployeeAfter`, `findByEmployeeRunningAfter`, `findOpenByEmployeeEndingAfter`, `findActiveByEmployee` (committee seats), `findOpenByEmployee` (credential applications), `findMovedAfterByEmployee` (exceptions), `findPlannedEndedBefore` (separations, for jobs only). The `employee_leaving` guard runs in eight paths. | Needed by the guard, the impact read and completion. |
+
+Not tested against a real MongoDB replica set; the in-memory repositories cannot roll back, so tests check results, not a failure inside a transaction.
