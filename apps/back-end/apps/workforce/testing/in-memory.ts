@@ -151,6 +151,16 @@ import {
 } from '@repository/model/holiday-calendar'
 import { type HrImport } from '@repository/model/hr-import'
 import { type ShiftDefinition } from '@repository/model/shift-definition'
+import { type AttendanceDevice } from '@repository/model/attendance-device'
+import { type AttendanceEnrolment } from '@repository/model/attendance-enrolment'
+import {
+  type AttendanceDeviceQuery,
+  type AttendanceDeviceRepository,
+} from '@repository/interface/attendance-device'
+import {
+  type AttendanceEnrolmentQuery,
+  type AttendanceEnrolmentRepository,
+} from '@repository/interface/attendance-enrolment'
 import { type CpdSummary } from '@repository/model/cpd-summary'
 import { type BankAccountInput } from '@repository/model/common/bank-account'
 import { type PersonIdentifierInput } from '@repository/model/common/person-identifier'
@@ -4887,3 +4897,200 @@ export class InMemorySeparationDetails
   }
 }
 
+
+/**
+ * In-memory `AttendanceDeviceRepository` for tests. It applies the unique index of the Mongo
+ * collection: one code per facility, retired devices included.
+ */
+export class InMemoryAttendanceDevices
+  extends InMemoryRepository<AttendanceDevice>
+  implements AttendanceDeviceRepository
+{
+  /**
+   * Creates a device, refusing a second one with the same code in the facility.
+   *
+   * @param entity - Device data.
+   * @param id - Optional identifier.
+   * @returns The stored device.
+   */
+  override async create(
+    entity: NewEntity<AttendanceDevice>,
+    id?: string,
+  ): Promise<AttendanceDevice> {
+    const duplicate = this.find(
+      (item) =>
+        item.tenant_id === entity.tenant_id &&
+        item.facility_id === entity.facility_id &&
+        item.code === entity.code,
+    )
+    if (duplicate) {
+      throw new RepositoryConflictError('duplicate device code', {
+        operation: 'AttendanceDeviceRepository.write',
+      })
+    }
+    return super.create(entity, id)
+  }
+
+  /**
+   * Finds a device by its code in a facility.
+   *
+   * @param tenantId - Tenant to search in.
+   * @param facilityId - The facility.
+   * @param code - Device code.
+   * @returns The device, or `null`.
+   */
+  async findByCode(
+    tenantId: string,
+    facilityId: string,
+    code: string,
+  ): Promise<AttendanceDevice | null> {
+    return this.find(
+      (item) =>
+        item.tenant_id === tenantId &&
+        item.facility_id === facilityId &&
+        item.code === code &&
+        !item.deleted_at,
+    )
+  }
+
+  /**
+   * Finds devices, ordered by facility and code.
+   *
+   * @param tenantId - Tenant to search in.
+   * @param query - Optional filters and paging.
+   * @returns The devices.
+   */
+  async findByFilter(
+    tenantId: string,
+    query: AttendanceDeviceQuery = {},
+  ): Promise<AttendanceDevice[]> {
+    const offset = query.offset ?? 0
+    return this.filter(
+      (item) =>
+        item.tenant_id === tenantId &&
+        !item.deleted_at &&
+        (!query.facilityId || item.facility_id === query.facilityId) &&
+        (!query.status || item.status === query.status) &&
+        (!query.kind || item.kind === query.kind),
+    )
+      .sort(
+        (left, right) =>
+          left.facility_id.localeCompare(right.facility_id) ||
+          left.code.localeCompare(right.code),
+      )
+      .slice(offset, offset + (query.limit ?? 10))
+  }
+}
+
+/**
+ * In-memory `AttendanceEnrolmentRepository` for tests. It applies the partial unique indexes of
+ * the Mongo collection: one active enrolment per user number and per employee in a facility.
+ */
+export class InMemoryAttendanceEnrolments
+  extends InMemoryRepository<AttendanceEnrolment>
+  implements AttendanceEnrolmentRepository
+{
+  /**
+   * Creates an enrolment, refusing a second active one for the same number or employee.
+   *
+   * @param entity - Enrolment data.
+   * @param id - Optional identifier.
+   * @returns The stored enrolment.
+   */
+  override async create(
+    entity: NewEntity<AttendanceEnrolment>,
+    id?: string,
+  ): Promise<AttendanceEnrolment> {
+    const duplicate =
+      entity.status === 'active' &&
+      this.find(
+        (item) =>
+          item.tenant_id === entity.tenant_id &&
+          item.facility_id === entity.facility_id &&
+          item.status === 'active' &&
+          (item.user_number === entity.user_number ||
+            item.employee_id === entity.employee_id),
+      )
+    if (duplicate) {
+      throw new RepositoryConflictError('duplicate active enrolment', {
+        operation: 'AttendanceEnrolmentRepository.write',
+      })
+    }
+    return super.create(entity, id)
+  }
+
+  /**
+   * Finds the active enrolment that holds a user number in a facility.
+   *
+   * @param tenantId - Tenant to search in.
+   * @param facilityId - The facility.
+   * @param userNumber - Number on the clocks.
+   * @returns The enrolment, or `null`.
+   */
+  async findActiveByUserNumber(
+    tenantId: string,
+    facilityId: string,
+    userNumber: string,
+  ): Promise<AttendanceEnrolment | null> {
+    return this.find(
+      (item) =>
+        item.tenant_id === tenantId &&
+        item.facility_id === facilityId &&
+        item.user_number === userNumber &&
+        item.status === 'active' &&
+        !item.deleted_at,
+    )
+  }
+
+  /**
+   * Finds the active enrolment of an employee in a facility.
+   *
+   * @param tenantId - Tenant to search in.
+   * @param employeeId - The employee.
+   * @param facilityId - The facility.
+   * @returns The enrolment, or `null`.
+   */
+  async findActiveByEmployee(
+    tenantId: string,
+    employeeId: string,
+    facilityId: string,
+  ): Promise<AttendanceEnrolment | null> {
+    return this.find(
+      (item) =>
+        item.tenant_id === tenantId &&
+        item.employee_id === employeeId &&
+        item.facility_id === facilityId &&
+        item.status === 'active' &&
+        !item.deleted_at,
+    )
+  }
+
+  /**
+   * Finds enrolments, ordered by facility and user number.
+   *
+   * @param tenantId - Tenant to search in.
+   * @param query - Optional filters and paging.
+   * @returns The enrolments.
+   */
+  async findByFilter(
+    tenantId: string,
+    query: AttendanceEnrolmentQuery = {},
+  ): Promise<AttendanceEnrolment[]> {
+    const offset = query.offset ?? 0
+    return this.filter(
+      (item) =>
+        item.tenant_id === tenantId &&
+        !item.deleted_at &&
+        (!query.facilityId || item.facility_id === query.facilityId) &&
+        (!query.employeeId || item.employee_id === query.employeeId) &&
+        (!query.status || item.status === query.status),
+    )
+      .sort(
+        (left, right) =>
+          left.facility_id.localeCompare(right.facility_id) ||
+          left.user_number.localeCompare(right.user_number) ||
+          left.id.localeCompare(right.id),
+      )
+      .slice(offset, offset + (query.limit ?? 10))
+  }
+}

@@ -35,6 +35,7 @@ import { RosterAssignmentManagementModule } from './roster-assignment/roster-ass
 import { RosterManagementModule } from './roster/roster-management.module'
 import { HolidayManagementModule } from './holiday/holiday-management.module'
 import { ShiftManagementModule } from './shift/shift-management.module'
+import { AttendanceDeviceManagementModule } from './attendance-device/attendance-device-management.module'
 import { CommitteeMembershipManagementModule } from './committee-membership/committee-membership-management.module'
 import { CredentialingManagementModule } from './credentialing/credentialing-management.module'
 import { PrivilegeManagementModule } from './privilege/privilege-management.module'
@@ -95,6 +96,7 @@ import { PositionManagementModule } from './position/position-management.module'
     CredentialingManagementModule,
     AppointmentManagementModule,
     ShiftManagementModule,
+    AttendanceDeviceManagementModule,
     HolidayManagementModule,
     RosterManagementModule,
     RosterAssignmentManagementModule,

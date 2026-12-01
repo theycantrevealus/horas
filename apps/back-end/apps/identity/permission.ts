@@ -50,6 +50,8 @@ export const PERMISSIONS = {
   WORKFORCE_PRIVILEGE_GRANT_READ: 'workforce.privilege-grant:read',
   WORKFORCE_SHIFT_DEFINITION_READ: 'workforce.shift-definition:read',
   WORKFORCE_SHIFT_DEFINITION_WRITE: 'workforce.shift-definition:write',
+  WORKFORCE_ATTENDANCE_DEVICE_READ: 'workforce.attendance-device:read',
+  WORKFORCE_ATTENDANCE_DEVICE_WRITE: 'workforce.attendance-device:write',
   WORKFORCE_COVERAGE_REQUIREMENT_READ: 'workforce.coverage-requirement:read',
   WORKFORCE_COVERAGE_REQUIREMENT_WRITE: 'workforce.coverage-requirement:write',
   WORKFORCE_ROSTER_ASSIGNMENT_READ: 'workforce.roster-assignment:read',

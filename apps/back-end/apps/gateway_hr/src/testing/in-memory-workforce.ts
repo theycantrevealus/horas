@@ -22,6 +22,8 @@ import {
   REPOSITORY_PRACTICE_SCHEDULE_EXCEPTION,
   REPOSITORY_HR_IMPORT,
   REPOSITORY_SHIFT_DEFINITION,
+  REPOSITORY_ATTENDANCE_DEVICE,
+  REPOSITORY_ATTENDANCE_ENROLMENT,
   REPOSITORY_EMPLOYEE,
   REPOSITORY_EMPLOYEE_PRIVATE_PROFILE,
   REPOSITORY_EMPLOYMENT_CONTRACT,
@@ -57,6 +59,8 @@ import { RosterEntity } from '@repository/mongo/schema/roster'
 import { HrImportEntity } from '@repository/mongo/schema/hr-import'
 import { HolidayCalendarEntity } from '@repository/mongo/schema/holiday-calendar'
 import { ShiftDefinitionEntity } from '@repository/mongo/schema/shift-definition'
+import { AttendanceDeviceEntity } from '@repository/mongo/schema/attendance-device'
+import { AttendanceEnrolmentEntity } from '@repository/mongo/schema/attendance-enrolment'
 import { EmployeePrivateProfileEntity } from '@repository/mongo/schema/employee-private-profile'
 import { EmploymentContractEntity } from '@repository/mongo/schema/employment-contract'
 import { EmployeeEntity } from '@repository/mongo/schema/employee'
@@ -92,6 +96,8 @@ import {
   InMemoryRosters,
   InMemoryHrImports,
   InMemoryShiftDefinitions,
+  InMemoryAttendanceDevices,
+  InMemoryAttendanceEnrolments,
   InMemoryEmployeePrivateProfiles,
   InMemoryEmployees,
   InMemoryEmploymentContracts,
@@ -132,6 +138,8 @@ import { type HrGatewayOptions } from './hr-gateway'
  * @property appointments - Clinical appointment (SPK) repository.
  * @property grants - Privilege grant repository.
  * @property shifts - Shift definition repository.
+ * @property attendanceDevices - Attendance device repository.
+ * @property attendanceEnrolments - Attendance enrolment repository.
  * @property holidayCalendars - Holiday calendar repository.
  * @property hrImports - HR import repository.
  * @property coverage - Coverage requirement repository.
@@ -167,6 +175,8 @@ export interface InMemoryWorkforce {
   appointments: InMemoryClinicalAppointments
   grants: InMemoryPrivilegeGrants
   shifts: InMemoryShiftDefinitions
+  attendanceDevices: InMemoryAttendanceDevices
+  attendanceEnrolments: InMemoryAttendanceEnrolments
   holidayCalendars: InMemoryHolidayCalendars
   hrImports: InMemoryHrImports
   coverage: InMemoryCoverageRequirements
@@ -212,6 +222,8 @@ export function createInMemoryWorkforce(): InMemoryWorkforce {
   const appointments = new InMemoryClinicalAppointments()
   const grants = new InMemoryPrivilegeGrants()
   const shifts = new InMemoryShiftDefinitions()
+  const attendanceDevices = new InMemoryAttendanceDevices()
+  const attendanceEnrolments = new InMemoryAttendanceEnrolments()
   const holidayCalendars = new InMemoryHolidayCalendars()
   const hrImports = new InMemoryHrImports()
   const coverage = new InMemoryCoverageRequirements()
@@ -247,6 +259,8 @@ export function createInMemoryWorkforce(): InMemoryWorkforce {
     appointments,
     grants,
     shifts,
+    attendanceDevices,
+    attendanceEnrolments,
     holidayCalendars,
     hrImports,
     coverage,
@@ -283,6 +297,8 @@ export function createInMemoryWorkforce(): InMemoryWorkforce {
         ClinicalAppointmentEntity,
         PrivilegeGrantEntity,
         ShiftDefinitionEntity,
+        AttendanceDeviceEntity,
+        AttendanceEnrolmentEntity,
         HolidayCalendarEntity,
         HrImportEntity,
         CoverageRequirementEntity,
@@ -319,6 +335,8 @@ export function createInMemoryWorkforce(): InMemoryWorkforce {
         [REPOSITORY_CLINICAL_APPOINTMENT, appointments],
         [REPOSITORY_PRIVILEGE_GRANT, grants],
         [REPOSITORY_SHIFT_DEFINITION, shifts],
+        [REPOSITORY_ATTENDANCE_DEVICE, attendanceDevices],
+        [REPOSITORY_ATTENDANCE_ENROLMENT, attendanceEnrolments],
         [REPOSITORY_HOLIDAY_CALENDAR, holidayCalendars],
         [REPOSITORY_HR_IMPORT, hrImports],
         [REPOSITORY_COVERAGE_REQUIREMENT, coverage],

@@ -23,6 +23,8 @@ import { RosterRepositoryModule } from '@repository/mongo/roster.module'
 import { HolidayCalendarRepositoryModule } from '@repository/mongo/holiday-calendar.module'
 import { HrImportRepositoryModule } from '@repository/mongo/hr-import.module'
 import { ShiftDefinitionRepositoryModule } from '@repository/mongo/shift-definition.module'
+import { AttendanceDeviceRepositoryModule } from '@repository/mongo/attendance-device.module'
+import { AttendanceEnrolmentRepositoryModule } from '@repository/mongo/attendance-enrolment.module'
 import { CpdSummaryRepositoryModule } from '@repository/mongo/cpd-summary.module'
 import { FacilityRepositoryModule } from '@repository/mongo/facility.module'
 import { OrganizationUnitRepositoryModule } from '@repository/mongo/organization-unit.module'
@@ -74,6 +76,8 @@ import { RosterService } from './rostering/roster.service'
 import { HolidayImportService } from './rostering/holiday-import.service'
 import { HolidayService } from './rostering/holiday.service'
 import { ShiftService } from './rostering/shift.service'
+import { AttendanceDeviceService } from './attendance/device.service'
+import { AttendanceEnrolmentService } from './attendance/enrolment.service'
 import { AssessmentService } from './credentialing/assessment.service'
 import { DecisionService } from './credentialing/decision.service'
 import { ReviewService } from './credentialing/review.service'
@@ -118,6 +122,8 @@ import { UnitService } from './structure/unit.service'
     ClinicalAppointmentRepositoryModule,
     PrivilegeGrantRepositoryModule,
     ShiftDefinitionRepositoryModule,
+    AttendanceDeviceRepositoryModule,
+    AttendanceEnrolmentRepositoryModule,
     HolidayCalendarRepositoryModule,
     HrImportRepositoryModule,
     CoverageRequirementRepositoryModule,
@@ -157,6 +163,8 @@ import { UnitService } from './structure/unit.service'
     GrantService,
     StatusService,
     ShiftService,
+    AttendanceDeviceService,
+    AttendanceEnrolmentService,
     HolidayService,
     HolidayImportService,
     CoverageService,
@@ -212,6 +220,8 @@ import { UnitService } from './structure/unit.service'
     GrantService,
     StatusService,
     ShiftService,
+    AttendanceDeviceService,
+    AttendanceEnrolmentService,
     HolidayService,
     HolidayImportService,
     CoverageService,
