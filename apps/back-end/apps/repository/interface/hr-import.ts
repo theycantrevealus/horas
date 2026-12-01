@@ -12,6 +12,7 @@ import {
  * @property calendarCode - Only imports into the calendar with this code.
  * @property rosterId - Only imports into the roster with this identifier.
  * @property year - Only imports into a calendar of this year.
+ * @property facilityId - Only imports of clock events into this facility.
  * @property status - Only imports in this status.
  * @property sha256 - Only imports of a file with this hash.
  * @property limit - Page size.
@@ -22,6 +23,7 @@ export interface HrImportQuery {
   calendarCode?: string
   rosterId?: string
   year?: number
+  facilityId?: string
   status?: HrImportStatus
   sha256?: string
   limit?: number

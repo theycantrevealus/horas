@@ -7,7 +7,10 @@ import { Timestamp } from './timestamp'
 /**
  * What a file import loads.
  */
-export type HrImportKind = 'roster_assignments' | 'holiday_calendar'
+export type HrImportKind =
+  | 'roster_assignments'
+  | 'holiday_calendar'
+  | 'clock_events'
 
 /**
  * Import status: checked first, applied only after confirmation.
@@ -25,7 +28,9 @@ export type HrImportStatus =
  * Where an import writes.
  */
 export type HrImportTarget =
-  { roster_id: string } | { calendar_code: string; year: number }
+  | { roster_id: string }
+  | { calendar_code: string; year: number }
+  | { facility_id: string }
 
 /**
  * Row counts of an import.

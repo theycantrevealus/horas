@@ -252,3 +252,23 @@ export const REPOSITORY_SEPARATION_DETAIL = Symbol(
   'REPOSITORY_SEPARATION_DETAIL',
 )
 
+
+/**
+ * Injection token for the attendance device repository (the clocks of a facility).
+ */
+export const REPOSITORY_ATTENDANCE_DEVICE = Symbol(
+  'REPOSITORY_ATTENDANCE_DEVICE',
+)
+
+/**
+ * Injection token for the attendance enrolment repository (employees linked to the user numbers
+ * of a facility's clocks).
+ */
+export const REPOSITORY_ATTENDANCE_ENROLMENT = Symbol(
+  'REPOSITORY_ATTENDANCE_ENROLMENT',
+)
+
+/**
+ * Injection token for the clock event repository (what the clocks of a facility reported).
+ */
+export const REPOSITORY_CLOCK_EVENT = Symbol('REPOSITORY_CLOCK_EVENT')
