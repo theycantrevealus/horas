@@ -648,14 +648,14 @@ The jobs read across tenants through named reads that are documented "for jobs o
 
 ## 10. Separation (HR spec 9.10)
 
-Status: **draft for review** (2026-11-23). Build: `hr-endpoints.md` group 9, plan `plans/gateway-hr-9-separation.md`.
+Status: **built** (PR #133 and #134; departures in `plans/gateway-hr-9-separation.md` 7). Build: `hr-endpoints.md` group 9, plan `plans/gateway-hr-9-separation.md`.
 
 ### 10.1 `separations`
 
 | Field | Type | Notes |
 |---|---|---|
 | `employee_id` | ObjectId | At most one separation per employee whose status is not `cancelled` (partial unique index). |
-| `facility_id` | ObjectId | The facility of the employee's open primary assignment when recorded, or of the contract's organization; its zone decides when the last working day has ended. |
+| `facility_id` | ObjectId \| null | The facility of the employee's open primary assignment when recorded, or the first facility of the contract's organization, else `null` (UTC decides); its zone decides when the last working day has ended. |
 | `type` | `Coding` | `…separation-type`, checked with `assertActive`. The concept property `contract_action` (`end` or `terminate`) is copied into `contract_action` at recording. |
 | `contract_action` | `'end' \| 'terminate'` | Copied, so a later change of the concept does not change a planned separation. |
 | `last_working_day` | string (date) | Local date of `facility_id`. |
@@ -689,9 +689,9 @@ Never deleted. Classification: `internal`; `settlement` `confidential`.
 |---|---|
 | `roster_assignments` | `cancellation.kind` adds `'separation'` (`ref_id` the separation). |
 | `practice_schedule_exceptions` | `source.kind` adds `'separation'`, for sessions moved onto a date after the last working day that completion undoes. |
-| `practice_schedules` | Completion sets `period.end` to the last working day and `status` to `ended`. |
+| `practice_schedules` | Completion sets `period.end` to the last working day and `status` to `ended`; a schedule that starts after the day is ended on its start date. |
 | `leave_requests` | Completion cancels pending requests and ends or cancels approved ones as the leave services do; the change reason is `separation`. |
-| `clinical_appointments`, `privilege_grants` | Completion revokes with a system decision: `decision_ref` `separation`, the reason code `separation`. |
+| `clinical_appointments`, `privilege_grants` | Completion revokes them effective the next day with the reason `separation`; the decision has no number (`decision_ref` null). |
 | `credential_applications` | Open applications are withdrawn with the reason `separation`. |
 
 ### 10.4 Codes and parameters
